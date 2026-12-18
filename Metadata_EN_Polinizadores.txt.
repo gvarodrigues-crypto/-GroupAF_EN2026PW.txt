@@ -1,0 +1,49 @@
+METADADOS – ECOLOGIA NUMÉRICA 2026
+
+Grupo: AF
+
+Título do projeto: Influência da cobertura floral, da exposição solar e do local na frequência de visitas dos polinizadores em espaços verdes urbanos.
+
+Ficheiro de dados: Data_EN_Polinizadores.xlsx
+
+DESCRIÇÃO DOS DADOS
+
+Os dados foram recolhidos durante os meses de outubro e novembro de 2026, em três espaços verdes de Lisboa: Jardim do Campo Grande, Campus da FCUL e Jardim da Gulbenkian.
+O objetivo da recolha de dados foi avaliar a relação entre a cobertura floral, a exposição solar e o local de amostragem com a frequência de visitas dos polinizadores às flores.
+Cada linha do conjunto de dados corresponde a uma unidade de amostragem, com um período de observação de cinco minutos.
+
+VARIÁVEIS
+
+1. Local
+
+- Descrição: Local onde foi realizada a amostragem.
+- Tipo: Variável explicativa categórica nominal.
+- Categorias: Campo Grande, Campus FCUL e Gulbenkian.
+
+2. Exposição
+
+- Descrição: Tipo de exposição solar da parcela amostrada.
+- Tipo: Variável explicativa categórica binária.
+- Categorias: Sol e Sombra.
+
+3. Cobertura (%)
+
+- Descrição: Percentagem da superfície da parcela ocupada por flores.
+- Tipo: Variável explicativa quantitativa contínua.
+- Unidade: Percentagem (%).
+
+4. Visitas em 5 minutos
+
+- Descrição: Número total de visitas dos polinizadores às flores durante cinco minutos de observação.
+- Tipo: Variável resposta quantitativa discreta.
+- Unidade: Número de visitas por cinco minutos.
+
+5. Visitas/min
+
+- Descrição: Frequência de visitas dos polinizadores às flores, calculada através da divisão do número total de visitas pelo tempo de observação (cinco minutos).
+- Tipo: Variável resposta quantitativa contínua.
+- Unidade: Visitas por minuto.
+
+TRATAMENTO E ANÁLISE DOS DADOS
+
+Os dados foram organizados em Microsoft Excel e analisados em RStudio. O código utilizado para a análise exploratória, representação gráfica e realização dos testes estatísticos encontra-se disponível no ficheiro Quarto (.qmd) presente neste repositório.
