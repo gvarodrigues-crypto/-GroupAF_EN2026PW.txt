@@ -1,0 +1,246 @@
+---
+title: "Análise dos dados dos Polinizadores "
+author: "Gabriel Rodrigues "
+format: docx
+editor: visual
+---
+
+## Análise exploratória de dados do trabalho
+
+Vamos ler os dados com o seguinte código:
+
+```{r}
+library(readxl)
+Polinizadores <- read_excel("Data_EN_Polinizadores.xlsx")
+```
+
+De seguida vamos ver número de amostras e variaveis (linhas e colunas), e atribuir nomes de objetos ás linhas e colunas.
+
+```{r}
+nr<-nrow(Polinizadores)
+nc<-ncol(Polinizadores)
+dim(Polinizadores)
+```
+
+Agora com a função str vamos ver as características de cada uma das nossas variáveis.
+
+```{r}
+str(Polinizadores)
+```
+
+Agora vamos ver com o summary parâmetros de cada uma das nossas variáveis contínuas.
+
+```{r}
+summary(Polinizadores)
+```
+
+Depois da análise, podemos afirmar que os nossos dados estão bem organizados e recolhidos, visto que não aparece haver nenhum oulier/max abnormal.
+
+Vamos ver quais as categorias das nossas variáveis categórias
+
+```{r}
+unique(Polinizadores$Local)
+unique(Polinizadores$Exposição)
+```
+
+De modo a ver se a nossa amostragem está equilibrada, vamos ver o número de amostras das nossas variáveis categóricas.
+
+```{r}
+table(Polinizadores$Local)
+table(Polinizadores$Exposição)
+```
+
+Tendo em conta que recolhemos 102 amostras, a amostragem está 100% equilibrada.
+
+Agora vamos fazer uma análise exploratória com gráficos, de modo a aobservar visulamente a relação entre as nossa variável resposta e as explicativas que medimos, sendo a nossa variável respostas é o número de visistas por minuto pelos Polinizadores.
+
+Começamos com um barplot de modo a ver o número de observações na variável categórica do local.
+
+```{r}
+barplot(table(Polinizadores$Local),
+        main="Nº de observações por local",
+        xlab= "Locais",
+        ylab= "Número de observações",
+        col= "purple3")
+```
+
+Equilibradíssimo,
+
+Agora o mesmo para a exposição.
+
+```{r}
+barplot(table(Polinizadores$Exposição),
+        main="Nº de observações por exposição",
+        xlab= "Tipo de exposição",
+        ylab= "Número de observações",
+        col= c("yellow4", "grey"))
+```
+
+Equilibradíssimo também.
+
+Agora vamos fazer um histogram de modo a ver como está distribuida a nossa variável resposta.
+
+```{r}
+hist(Polinizadores$`Visitas/min`, 
+     main="Distribuição das visitas de polinizadores por min",
+     xlab="Visitas de polinizadores por min",
+     ylab="Frequência",
+     col="blue")
+```
+
+Isto é esperado, dado a altura do ano, logo visualmente não podemos dizer que segue uma distribuição normal, mas sim outro tipo, algo importante quando estivermos a testar as nossas hipóteses.
+
+Agora fazemos 2 boxplots, uma para ver a relação da respostas com o local e outra para ver a relação da respotas ao tipo de exposição
+
+```{r}
+
+boxplot(Polinizadores$`Visitas/min`~Local,
+        data=Polinizadores,
+        main="Visitas/min conforme o Local",
+        xlab="Locais",
+        ylab="Visitas/min dos Polinizadores",
+        pch=16,
+        col=c("green4", "darkblue", "orange3"))
+
+boxplot(Polinizadores$`Visitas/min`~Exposição,
+        data=Polinizadores,
+        main="Visitas/min conforme a exposição",
+        xlab="Tipo de exposição",
+        ylab="Visitas/min dos Polinizadores",
+        pch=16,
+        col= c("yellow4", "grey"))
+
+```
+
+De acordo com o primerio gráfico, não existe muita diferença entre os 3 locais, a única diferença que se nota é a FCUL apresentar uma mediana maior que 0.
+
+Em relação ao segundo gráfico, podemos verficar que a atividade dos polonizadores é maior ao sol do que à sombra. Isto é explicável pois os insectos são animais ectotérmicos, o que significa que dependem do calor exterior para regular a temperatura do seu corpo e conseguir energia para voar.
+
+Agora vamos criar um gráfico de disperção de modo a ver a relação entre a nossa variável resposta com a a área floral em % de cobertura.
+
+```{r}
+plot(Polinizadores$`Cobertura(%)`, Polinizadores$`Visitas/min`,
+     main="Relação entre as visitas/min e Cobertura Floral (%)",
+     xlab="Cobertura Floral (%)",
+     ylab="Visitas/min pelos polinizadores",
+     pch=23,
+     col="gold")
+
+modelo_reg_lin_cobertura <- lm(`Visitas/min` ~ `Cobertura(%)`, data = Polinizadores)
+abline(modelo_reg_lin_cobertura, col = "gold4", lwd = 1)
+```
+
+Como podemos observar, temos uma correlação positiva, mas não com um declive muito acentuado. Logo, podemos efetivamente dizer que por norma quando a área floral aumento existe a tendência de haver um número maior de visitas pelos polinizadores, visto que com maior área floral há um númeor maior de flores, com um número maior de flores existe maior disponiblidade de nectar e polen que atrai os polonizadores presentes.
+
+Agora vamos ver o declive da reta.
+
+```{r}
+summary(modelo_reg_lin_cobertura)
+```
+
+Tem um declive positivo mas muito baixo, se fosse noutra altura do ano seria possível observar um declive maior. Isto significa que por cada aumento 1% de área floral, o número esperado de visitas de polinizadores por minuto aumenta 0,0248 visitas/min.
+
+## Testes estatísticos dados EN
+
+Agora iremos começar com os testes estatísticos, de modo a ver se existem evidências significantes nos nossos dados para responder à nossa pergunta ecológica.
+
+## Testar normalidade dos residuos dos modelos criados
+
+Realizou-se um teste de Shapiro-Wilk para avaliar se os resíduos (diferenças entre os valores observados e os valores previstos pelo modelo) dos modelos que vamos criar abaixo seguem uma distribuição aproximadamente normal
+
+**Hipóteses a testar**
+
+-   **H₀:** Os dados seguem uma distribuição normal.
+
+-   **H₁:** Os dados não seguem uma distribuição normal.
+
+    Nível de significância: α = 0,05.
+
+Modelos e respetivos testes:
+
+```{r}
+modelo_reg_lin_exposição <- lm(`Visitas/min` ~ Exposição, data = Polinizadores)
+
+shapiro.test(residuals(modelo_reg_lin_exposição))
+```
+
+```{r}
+modelo_anova <- aov(Polinizadores$`Visitas/min`~ Polinizadores$Local, data = Polinizadores)
+
+shapiro.test(residuals(modelo_anova))
+```
+
+```{r}
+modelo_reg_lin_cobertura <- lm(Polinizadores$`Visitas/min` ~ Polinizadores$`Cobertura(%)`, data = Polinizadores)
+
+shapiro.test(residuals(modelo_reg_lin_cobertura))
+```
+
+Criámos um modelo linear para a nossa resposta em função da contínua e da binária e um modelo ANOVA da nossa resposta em função da categórica. Aplicámos o teste de Shapiro-Wilk para os três e deu nos para todos p-values abaixo de 0.05. Desse modo, rejeitamos a normalidade, ou hipótese nula, para os nossos 3 testes, o que nos faz ter que optar por testes que não exigem esse tipo de normalidade.
+
+## Teste Kruskal-Wallis para a resposta em função da contínua
+
+Aplicamos o teste de Kruskal-Wallis, de modo a verificar se existem diferenças estatisticamente significativas na frequência de visitas de polinizadores entre as três localizações, com as seguintes hipóteses:
+
+-   **H₀:** A distribuição da frequência de visitas de polinizadores é igual nas três localizações.
+
+-   **H₁:** A distribuição da frequência de visitas de polinizadores difere em pelo menos uma das localizações.
+
+    Nível de significância: α = 0,05.
+
+Extraiu-se o resultado da estatística de teste e do respetivo p-value.
+
+```{r}
+kruskal.test_RC <- kruskal.test(`Visitas/min` ~ Local, data = Polinizadores)
+kruskal.test_RC
+```
+
+Uma vez que o valor-p obtido no teste de Kruskal-Wallis (p = 0,5963) é superior ao nível de significância de 0,05, não rejeitamos a hipótese nula (H₀). Assim, concluímos que não existe evidência estatística suficiente para afirmar que a frequência de visitas de polinizadores difere entre as três localizações estudadas (Campo Grande, FCUL e Gulbenkian).
+
+## Teste **Mann-Whitney-Wilcoxon** da resposta em função da binária
+
+Uma vez que o pressuposto da normalidade não se verifica em nenhuma das duas categorias da variável explicativa binária, optamos pela realização de um teste não paramétrico de Mann-Whitney-Wilcoxon, de modo a verificar se existem diferenças estatisticamente significativas na frequência de visitas de polinizadores entre as parcelas expostas ao sol e à sombra.
+
+**Hipóteses a testar**
+
+-   **H₀:** A distribuição da frequência de visitas de polinizadores é igual nas parcelas ao sol e à sombra.
+
+-   **H₁:** A distribuição da frequência de visitas de polinizadores é diferente entre as parcelas ao sol e à sombra.
+
+    Nível de significância: α = 0,05.
+
+Extraiu-se o resultado da estatística de teste e do respetivo p-value.
+
+```{r}
+wilcox.test_RB <- wilcox.test(`Visitas/min` ~ Exposição, data = Polinizadores, exact = FALSE)
+
+wilcox.test_RB 
+```
+
+Uma vez que o valor-p obtido no teste de Mann-Whitney-Wilcoxon (p = 0,01114) é inferior ao nível de significância de 0,05, rejeitamos a hipótese nula (H₀).
+
+Assim, concluímos que existem diferenças estatisticamente significativas na frequência de visitas de polinizadores entre as parcelas expostas ao sol e à sombra.
+
+Através da análise do boxplot, verificamos que as parcelas expostas ao sol tendem a apresentar uma maior frequência de visitas de polinizadores relativamente às parcelas à sombra, sugerindo uma associação positiva entre a exposição solar e a frequência de visitas.
+
+## Modelo linear generalizado (MLG) de Poisson para a resposta em função da contínua.
+
+Criou-se um modelo linear generalizado de poisson, para verficar se a cobertura floral influenciava positivamente a nossa variável resposta. De modo a aplicar o Poisson, tivemos que optar em utilizar a nossa variável resposta não convertida das contagens orginais/5min, visto que isso é uma variável discreta que segue ums disribuição de poisson.
+
+**Hipóteses a testar**
+
+-   H₀: A cobertura floral não está associada à taxa devisitas/min (β₁ igual a 0).
+
+-   H₁: A cobertura floral está associada à taxa devisitas/min (β₁ ≠0).
+
+    Nível de significância: α = 0,05.
+
+Deste modelo, extraiu-se o coeficiente de regressão (β₁) e o respetivo p-value.
+
+```{r}
+modelo_poisson <- glm(`Visitas/5min`~ `Cobertura(%)`, family = poisson, data = Polinizadores)
+
+summary(modelo_poisson)$coefficients[2, c(1, 4)]
+```
+
+O p-value deu nos abaixo de 0.05 e o β₁ (declive da reta do modelo mas em escala log) positivo, rejeitamos a hipótese nula, logo podemos dizer que existe uma associação positiva e estatisticamente significativa entre a cobertura florar em % e as visitas/min pelos polinizadores.
